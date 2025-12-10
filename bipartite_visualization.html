@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bipartite Graph Checker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        
+        h1 {
+            text-align: center;
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+        
+        .content-wrapper {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 30px;
+            margin-top: 30px;
+        }
+        
+        .section {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            border: 2px solid #e0e0e0;
+        }
+        
+        .section h2 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.5em;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+        
+        #canvas {
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            background: white;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            display: block;
+            margin: 0 auto;
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        button {
+            padding: 12px 30px;
+            font-size: 16px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-secondary {
+            background: #ffd93d;
+            color: #333;
+        }
+        
+        .btn-secondary:hover {
+            background: #ffc107;
+            transform: translateY(-2px);
+        }
+        
+        .btn-danger {
+            background: #f44336;
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background: #d32f2f;
+            transform: translateY(-2px);
+        }
+        
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+        
+        .example-graphs {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .example-btn {
+            padding: 10px;
+            background: #e3f2fd;
+            border: 2px solid #2196f3;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+        
+        .example-btn:hover {
+            background: #2196f3;
+            color: white;
+        }
+        
+        .info-panel {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .info-item {
+            margin-bottom: 15px;
+            padding: 15px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 8px;
+        }
+        
+        .info-label {
+            font-size: 0.9em;
+            opacity: 0.9;
+            margin-bottom: 5px;
+        }
+        
+        .info-value {
+            font-size: 1.5em;
+            font-weight: bold;
+        }
+        
+        .legend {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            padding: 15px;
+            background: white;
+            border-radius: 8px;
+            margin-top: 15px;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .legend-color {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            border: 3px solid #333;
+        }
+        
+        .step-log {
+            max-height: 400px;
+            overflow-y: auto;
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+        }
+        
+        .step-item {
+            padding: 8px;
+            margin-bottom: 5px;
+            border-left: 3px solid #2196f3;
+            background: #f5f5f5;
+            border-radius: 4px;
+        }
+        
+        .step-error {
+            border-left-color: #f44336;
+            background: #ffebee;
+        }
+        
+        .step-success {
+            border-left-color: #4caf50;
+            background: #e8f5e9;
+        }
+        
+        .result-box {
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+            font-size: 16px;
+            font-weight: 600;
+        }
+        
+        .result-success {
+            background: #e8f5e9;
+            border: 2px solid #4caf50;
+            color: #2e7d32;
+        }
+        
+        .result-failure {
+            background: #ffebee;
+            border: 2px solid #f44336;
+            color: #c62828;
+        }
+        
+        .speed-control {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+        
+        #speedSlider {
+            width: 200px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎨 Bipartite Graph Checker</h1>
+        <p class="subtitle">Check if a graph can be colored with 2 colors (no adjacent vertices share the same color)</p>
+        
+        <div class="info-panel">
+            <div class="info-item">
+                <div class="info-label">Current Status</div>
+                <div class="info-value" id="status">Ready</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Result</div>
+                <div class="info-value" id="result">-</div>
+            </div>
+        </div>
+        
+        <div class="example-graphs">
+            <button class="example-btn" onclick="loadExample(1)">📊 Example 1: Bipartite (4 vertices)</button>
+            <button class="example-btn" onclick="loadExample(2)">📊 Example 2: NOT Bipartite (Triangle)</button>
+            <button class="example-btn" onclick="loadExample(3)">📊 Example 3: Bipartite (Chain)</button>
+            <button class="example-btn" onclick="loadExample(4)">📊 Example 4: NOT Bipartite (Pentagon)</button>
+        </div>
+        
+        <div class="speed-control">
+            <label for="speedSlider"><strong>Animation Speed:</strong></label>
+            <input type="range" id="speedSlider" min="1" max="2000" value="800" step="1">
+            <span id="speedValue">800ms</span>
+        </div>
+        
+        <div class="controls">
+            <button class="btn-primary" id="startBtn" onclick="startVisualization()">▶️ Start Check</button>
+            <button class="btn-secondary" id="pauseBtn" onclick="pauseVisualization()" disabled>⏸️ Pause</button>
+            <button class="btn-danger" onclick="resetVisualization()">🔄 Reset</button>
+        </div>
+        
+        <div class="content-wrapper">
+            <div class="section">
+                <h2>🗺️ Graph Visualization</h2>
+                <canvas id="canvas" width="700" height="500"></canvas>
+                <div class="legend">
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #FF6B6B;"></div>
+                        <span><strong>Color 0 (Red)</strong> - First color set</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #4ECDC4;"></div>
+                        <span><strong>Color 1 (Cyan)</strong> - Second color set</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #95E1D3;"></div>
+                        <span><strong>Uncolored</strong> - Not yet visited</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #FFD700; border-color: #FF6B6B;"></div>
+                        <span><strong>Current</strong> - Being processed</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="section">
+                <h2>📝 Step-by-Step Log</h2>
+                <div class="step-log" id="stepLog">
+                    <div style="text-align: center; padding: 20px; color: #999;">
+                        Click "Start Check" to begin...
+                    </div>
+                </div>
+                <div id="resultBox"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        
+        let graph = {
+            vertices: [],
+            edges: []
+        };
+        
+        let animationSteps = [];
+        let currentStepIndex = 0;
+        let isPlaying = false;
+        let isPaused = false;
+        let animationInterval = null;
+        let animationSpeed = 800;
+        
+        // Color scheme
+        const COLORS = {
+            uncolored: '#95E1D3',
+            color0: '#FF6B6B',
+            color1: '#4ECDC4',
+            current: '#FFD700',
+            edge: '#ccc',
+            edgeHighlight: '#ff6b6b'
+        };
+        
+        document.getElementById('speedSlider').addEventListener('input', (e) => {
+            animationSpeed = 2001 - parseInt(e.target.value);
+            document.getElementById('speedValue').textContent = animationSpeed + 'ms';
+            if (isPlaying && !isPaused) {
+                clearInterval(animationInterval);
+                animationInterval = setInterval(nextStep, animationSpeed);
+            }
+        });
+        
+        function loadExample(num) {
+            resetVisualization();
+            
+            switch(num) {
+                case 1: // Bipartite square
+                    graph = {
+                        vertices: [
+                            {id: 0, x: 200, y: 150},
+                            {id: 1, x: 500, y: 150},
+                            {id: 2, x: 200, y: 350},
+                            {id: 3, x: 500, y: 350}
+                        ],
+                        edges: [
+                            [0, 1], [0, 2], [1, 3], [2, 3]
+                        ]
+                    };
+                    break;
+                case 2: // NOT Bipartite (triangle)
+                    graph = {
+                        vertices: [
+                            {id: 0, x: 350, y: 100},
+                            {id: 1, x: 200, y: 350},
+                            {id: 2, x: 500, y: 350}
+                        ],
+                        edges: [
+                            [0, 1], [1, 2], [2, 0]
+                        ]
+                    };
+                    break;
+                case 3: // Bipartite chain
+                    graph = {
+                        vertices: [
+                            {id: 0, x: 150, y: 250},
+                            {id: 1, x: 250, y: 250},
+                            {id: 2, x: 350, y: 250},
+                            {id: 3, x: 450, y: 250},
+                            {id: 4, x: 550, y: 250}
+                        ],
+                        edges: [
+                            [0, 1], [1, 2], [2, 3], [3, 4]
+                        ]
+                    };
+                    break;
+                case 4: // NOT Bipartite (pentagon - odd cycle)
+                    graph = {
+                        vertices: [
+                            {id: 0, x: 350, y: 100},
+                            {id: 1, x: 200, y: 200},
+                            {id: 2, x: 250, y: 400},
+                            {id: 3, x: 450, y: 400},
+                            {id: 4, x: 500, y: 200}
+                        ],
+                        edges: [
+                            [0, 1], [1, 2], [2, 3], [3, 4], [4, 0]
+                        ]
+                    };
+                    break;
+            }
+            
+            drawGraph({});
+        }
+        
+        function drawGraph(state) {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Draw edges
+            graph.edges.forEach(([u, v]) => {
+                const v1 = graph.vertices[u];
+                const v2 = graph.vertices[v];
+                
+                ctx.strokeStyle = COLORS.edge;
+                ctx.lineWidth = 3;
+                
+                // Highlight edge if both vertices are colored and have same color
+                if (state.colors && state.colors[u] !== -1 && state.colors[v] !== -1 && 
+                    state.colors[u] === state.colors[v]) {
+                    ctx.strokeStyle = COLORS.edgeHighlight;
+                    ctx.lineWidth = 5;
+                }
+                
+                ctx.beginPath();
+                ctx.moveTo(v1.x, v1.y);
+                ctx.lineTo(v2.x, v2.y);
+                ctx.stroke();
+            });
+            
+            // Draw vertices
+            graph.vertices.forEach(v => {
+                let color = COLORS.uncolored;
+                
+                if (state.colors && state.colors[v.id] === 0) {
+                    color = COLORS.color0;
+                } else if (state.colors && state.colors[v.id] === 1) {
+                    color = COLORS.color1;
+                }
+                
+                // Highlight current vertex
+                if (state.current === v.id) {
+                    ctx.fillStyle = COLORS.current;
+                    ctx.beginPath();
+                    ctx.arc(v.x, v.y, 35, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.strokeStyle = '#FF6B6B';
+                    ctx.lineWidth = 4;
+                    ctx.stroke();
+                }
+                
+                // Draw vertex
+                ctx.fillStyle = color;
+                ctx.beginPath();
+                ctx.arc(v.x, v.y, 25, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = '#333';
+                ctx.lineWidth = 3;
+                ctx.stroke();
+                
+                // Draw label
+                ctx.fillStyle = '#fff';
+                ctx.font = 'bold 18px Arial';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(v.id, v.x, v.y);
+            });
+        }
+        
+        function generateSteps() {
+            animationSteps = [];
+            const n = graph.vertices.length;
+            const adj = Array(n).fill(0).map(() => []);
+            
+            // Build adjacency list
+            graph.edges.forEach(([u, v]) => {
+                adj[u].push(v);
+                adj[v].push(u);
+            });
+            
+            const color = Array(n).fill(-1);
+            
+            function bfs(start) {
+                const queue = [start];
+                color[start] = 0;
+                
+                animationSteps.push({
+                    type: 'start',
+                    vertex: start,
+                    colors: [...color],
+                    message: `Starting BFS from vertex ${start}, coloring it with Color 0`
+                });
+                
+                while (queue.length > 0) {
+                    const u = queue.shift();
+                    
+                    animationSteps.push({
+                        type: 'visit',
+                        vertex: u,
+                        colors: [...color],
+                        current: u,
+                        message: `Processing vertex ${u} (Color ${color[u]})`
+                    });
+                    
+                    for (const v of adj[u]) {
+                        if (color[v] === -1) {
+                            color[v] = 1 - color[u];
+                            queue.push(v);
+                            
+                            animationSteps.push({
+                                type: 'color',
+                                vertex: v,
+                                colors: [...color],
+                                current: u,
+                                message: `Coloring vertex ${v} with Color ${color[v]} (opposite of vertex ${u})`
+                            });
+                        } else if (color[v] === color[u]) {
+                            animationSteps.push({
+                                type: 'conflict',
+                                vertex: u,
+                                neighbor: v,
+                                colors: [...color],
+                                current: u,
+                                message: `❌ CONFLICT! Vertex ${u} and ${v} are adjacent but have the same color ${color[u]}`
+                            });
+                            return false;
+                        }
+                    }
+                }
+                return true;
+            }
+            
+            // Check all components
+            for (let i = 0; i < n; i++) {
+                if (color[i] === -1) {
+                    if (!bfs(i)) {
+                        return false;
+                    }
+                }
+            }
+            
+            animationSteps.push({
+                type: 'success',
+                colors: [...color],
+                message: '✅ Graph is BIPARTITE! All vertices colored successfully.'
+            });
+            
+            return true;
+        }
+        
+        function nextStep() {
+            if (currentStepIndex >= animationSteps.length) {
+                stopAnimation();
+                showFinalResult();
+                return;
+            }
+            
+            const step = animationSteps[currentStepIndex];
+            drawGraph({colors: step.colors, current: step.current});
+            logStep(step);
+            updateStatus(step);
+            
+            currentStepIndex++;
+        }
+        
+        function logStep(step) {
+            const log = document.getElementById('stepLog');
+            const item = document.createElement('div');
+            item.className = 'step-item';
+            
+            if (step.type === 'conflict') {
+                item.className += ' step-error';
+            } else if (step.type === 'success') {
+                item.className += ' step-success';
+            }
+            
+            item.textContent = `Step ${currentStepIndex + 1}: ${step.message}`;
+            log.appendChild(item);
+            log.scrollTop = log.scrollHeight;
+        }
+        
+        function updateStatus(step) {
+            document.getElementById('status').textContent = step.type.toUpperCase();
+            
+            if (step.type === 'conflict') {
+                document.getElementById('result').textContent = 'NOT BIPARTITE';
+                document.getElementById('result').style.color = '#f44336';
+            } else if (step.type === 'success') {
+                document.getElementById('result').textContent = 'BIPARTITE';
+                document.getElementById('result').style.color = '#4caf50';
+            }
+        }
+        
+        function showFinalResult() {
+            const resultBox = document.getElementById('resultBox');
+            const lastStep = animationSteps[animationSteps.length - 1];
+            
+            if (lastStep.type === 'success') {
+                const set0 = [];
+                const set1 = [];
+                lastStep.colors.forEach((c, i) => {
+                    if (c === 0) set0.push(i);
+                    else set1.push(i);
+                });
+                
+                resultBox.className = 'result-box result-success';
+                resultBox.innerHTML = `
+                    <div style="font-size: 20px; margin-bottom: 10px;">✅ Graph is BIPARTITE!</div>
+                    <div><strong>Color 0 (Red):</strong> ${set0.join(', ')}</div>
+                    <div><strong>Color 1 (Cyan):</strong> ${set1.join(', ')}</div>
+                `;
+            } else {
+                resultBox.className = 'result-box result-failure';
+                resultBox.innerHTML = `
+                    <div style="font-size: 20px;">❌ Graph is NOT BIPARTITE!</div>
+                    <div>Found adjacent vertices with the same color (odd cycle detected)</div>
+                `;
+            }
+        }
+        
+        function startVisualization() {
+            if (graph.vertices.length === 0) {
+                alert('Please load an example graph first!');
+                return;
+            }
+            
+            if (!isPlaying) {
+                if (currentStepIndex === 0) {
+                    generateSteps();
+                    document.getElementById('stepLog').innerHTML = '';
+                    document.getElementById('resultBox').innerHTML = '';
+                }
+                isPlaying = true;
+                isPaused = false;
+                document.getElementById('startBtn').disabled = true;
+                document.getElementById('pauseBtn').disabled = false;
+                animationInterval = setInterval(nextStep, animationSpeed);
+            }
+        }
+        
+        function pauseVisualization() {
+            if (isPlaying && !isPaused) {
+                isPaused = true;
+                clearInterval(animationInterval);
+                document.getElementById('pauseBtn').textContent = '▶️ Resume';
+            } else if (isPaused) {
+                isPaused = false;
+                document.getElementById('pauseBtn').textContent = '⏸️ Pause';
+                animationInterval = setInterval(nextStep, animationSpeed);
+            }
+        }
+        
+        function stopAnimation() {
+            isPlaying = false;
+            isPaused = false;
+            clearInterval(animationInterval);
+            document.getElementById('startBtn').disabled = false;
+            document.getElementById('pauseBtn').disabled = true;
+            document.getElementById('pauseBtn').textContent = '⏸️ Pause';
+        }
+        
+        function resetVisualization() {
+            stopAnimation();
+            currentStepIndex = 0;
+            animationSteps = [];
+            document.getElementById('stepLog').innerHTML = '<div style="text-align: center; padding: 20px; color: #999;">Click "Start Check" to begin...</div>';
+            document.getElementById('resultBox').innerHTML = '';
+            document.getElementById('status').textContent = 'Ready';
+            document.getElementById('result').textContent = '-';
+            document.getElementById('result').style.color = 'white';
+            
+            if (graph.vertices.length > 0) {
+                drawGraph({});
+            } else {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+            }
+        }
+        
+        // Load first example by default
+        loadExample(1);
+    </script>
+</body>
+</html>

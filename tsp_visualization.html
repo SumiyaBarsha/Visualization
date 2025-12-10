@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TSP Backtracking Visualization</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        
+        h1 {
+            text-align: center;
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+        
+        .content-wrapper {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        
+        .section {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            border: 2px solid #e0e0e0;
+        }
+        
+        .section h2 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.5em;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+        
+        #mapCanvas {
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            background: white;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            display: block;
+            margin: 0 auto;
+        }
+        
+        #treeCanvas {
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            background: white;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            display: block;
+            margin: 0 auto;
+            overflow: auto;
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        button {
+            padding: 12px 30px;
+            font-size: 16px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        #startBtn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        #startBtn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(102, 126, 234, 0.4);
+        }
+        
+        #pauseBtn {
+            background: #ffd93d;
+            color: #333;
+        }
+        
+        #pauseBtn:hover {
+            background: #ffc107;
+            transform: translateY(-2px);
+        }
+        
+        #resetBtn {
+            background: #f44336;
+            color: white;
+        }
+        
+        #resetBtn:hover {
+            background: #d32f2f;
+            transform: translateY(-2px);
+        }
+        
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+        
+        .info-panel {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+        
+        .info-item {
+            background: rgba(255,255,255,0.2);
+            padding: 15px;
+            border-radius: 8px;
+            backdrop-filter: blur(10px);
+        }
+        
+        .info-label {
+            font-size: 0.9em;
+            opacity: 0.9;
+            margin-bottom: 5px;
+        }
+        
+        .info-value {
+            font-size: 1.8em;
+            font-weight: bold;
+        }
+        
+        .legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            justify-content: center;
+            margin-top: 15px;
+            padding: 15px;
+            background: white;
+            border-radius: 8px;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+        }
+        
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            border: 2px solid #333;
+        }
+        
+        .speed-control {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+        
+        #speedSlider {
+            width: 200px;
+        }
+        
+        .tree-info {
+            margin-top: 15px;
+            padding: 15px;
+            background: #e3f2fd;
+            border-radius: 8px;
+            border-left: 4px solid #2196f3;
+        }
+        
+        .tree-info strong {
+            color: #1976d2;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🗺️ TSP Backtracking Visualization</h1>
+        <p class="subtitle">Watch the algorithm explore all possible paths to find the optimal solution</p>
+        
+        <div class="info-panel">
+            <div class="info-grid">
+                <div class="info-item">
+                    <div class="info-label">Current Step</div>
+                    <div class="info-value" id="stepCount">0</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Current Distance</div>
+                    <div class="info-value" id="currentDist">0</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Best Distance</div>
+                    <div class="info-value" id="bestDist">∞</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Nodes Explored</div>
+                    <div class="info-value" id="nodesExplored">0</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Current Path</div>
+                    <div class="info-value" id="currentPath" style="font-size: 1.2em;">Start</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="speed-control">
+            <label for="speedSlider"><strong>Animation Speed:</strong></label>
+            <input type="range" id="speedSlider" min="1" max="1000" value="300" step="1">
+            <span id="speedValue">300ms</span>
+        </div>
+        
+        <div class="controls">
+            <button id="startBtn">▶️ Start Visualization</button>
+            <button id="pauseBtn" disabled>⏸️ Pause</button>
+            <button id="resetBtn">🔄 Reset</button>
+        </div>
+        
+        <div class="content-wrapper">
+            <div class="section">
+                <h2>📍 Map View</h2>
+                <canvas id="mapCanvas" width="600" height="600"></canvas>
+                <div class="legend">
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #4CAF50;"></div>
+                        <span>Start</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #f44336;"></div>
+                        <span>Office (End)</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #2196F3;"></div>
+                        <span>Customers</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #FFD700; border-color: #FF6B6B;"></div>
+                        <span>Current</span>
+                    </div>
+                    <div class="legend-item">
+                        <div style="width: 20px; height: 3px; background: #FF6B6B;"></div>
+                        <span>Current Path</span>
+                    </div>
+                    <div class="legend-item">
+                        <div style="width: 20px; height: 3px; background: #4CAF50;"></div>
+                        <span>Best Path</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="section">
+                <h2>🌳 Search Tree</h2>
+                <div style="overflow: auto; max-height: 600px;">
+                    <canvas id="treeCanvas" width="600" height="1200"></canvas>
+                </div>
+                <div class="tree-info">
+                    <strong>Tree Legend:</strong><br>
+                    🟢 Start node | 🔵 Exploring | 🟡 Backtracking | 🟢 Complete path | 🔴 Pruned (distance ≥ best)
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Problem data
+        const n = 5;
+        const locations = [
+            [0, 0],      // 0: Start
+            [100, 100],  // 1: Office (end)
+            [70, 40],    // 2: Customer 1
+            [30, 10],    // 3: Customer 2
+            [10, 5],     // 4: Customer 3
+            [90, 70],    // 5: Customer 4
+            [50, 20]     // 6: Customer 5
+        ];
+
+        // Canvas setup
+        const mapCanvas = document.getElementById('mapCanvas');
+        const mapCtx = mapCanvas.getContext('2d');
+        const treeCanvas = document.getElementById('treeCanvas');
+        const treeCtx = treeCanvas.getContext('2d');
+
+        // State
+        let animationSteps = [];
+        let currentStepIndex = 0;
+        let isPlaying = false;
+        let isPaused = false;
+        let animationInterval = null;
+        let bestPath = [];
+        let bestDistance = Infinity;
+        let nodesExplored = 0;
+
+        // Animation speed
+        let animationSpeed = 300;
+        document.getElementById('speedSlider').addEventListener('input', (e) => {
+            animationSpeed = 1001 - parseInt(e.target.value);
+            document.getElementById('speedValue').value = animationSpeed + 'ms';
+            if (isPlaying && !isPaused) {
+                clearInterval(animationInterval);
+                animationInterval = setInterval(nextStep, animationSpeed);
+            }
+        });
+
+        // Helper functions
+        function manhattanDist(a, b) {
+            return Math.abs(locations[a][0] - locations[b][0]) + 
+                   Math.abs(locations[a][1] - locations[b][1]);
+        }
+
+        // Generate all steps using backtracking
+        function generateSteps() {
+            animationSteps = [];
+            bestDistance = Infinity;
+            bestPath = [];
+            nodesExplored = 0;
+            
+            const visited = new Array(n + 2).fill(false);
+            visited[0] = true;
+            
+            function backtrack(current, path, distance, depth) {
+                nodesExplored++;
+                
+                // Record this step
+                animationSteps.push({
+                    type: 'visit',
+                    current: current,
+                    path: [...path],
+                    distance: distance,
+                    visited: [...visited],
+                    bestDistance: bestDistance,
+                    bestPath: [...bestPath],
+                    depth: depth,
+                    nodeId: nodesExplored
+                });
+                
+                // Base case: all customers visited
+                if (path.length === n + 1) {
+                    const finalDist = distance + manhattanDist(current, 1);
+                    
+                    animationSteps.push({
+                        type: 'complete',
+                        current: current,
+                        path: [...path, 1],
+                        distance: finalDist,
+                        visited: [...visited],
+                        bestDistance: bestDistance,
+                        bestPath: [...bestPath],
+                        depth: depth,
+                        nodeId: nodesExplored
+                    });
+                    
+                    if (finalDist < bestDistance) {
+                        bestDistance = finalDist;
+                        bestPath = [...path, 1];
+                        
+                        animationSteps.push({
+                            type: 'newBest',
+                            current: 1,
+                            path: [...path, 1],
+                            distance: finalDist,
+                            visited: [...visited],
+                            bestDistance: bestDistance,
+                            bestPath: [...bestPath],
+                            depth: depth,
+                            nodeId: nodesExplored
+                        });
+                    }
+                    return;
+                }
+                
+                // Pruning check
+                if (distance >= bestDistance) {
+                    animationSteps.push({
+                        type: 'prune',
+                        current: current,
+                        path: [...path],
+                        distance: distance,
+                        visited: [...visited],
+                        bestDistance: bestDistance,
+                        bestPath: [...bestPath],
+                        depth: depth,
+                        nodeId: nodesExplored
+                    });
+                    return;
+                }
+                
+                // Try all unvisited customers
+                for (let i = 2; i < n + 2; i++) {
+                    if (!visited[i]) {
+                        visited[i] = true;
+                        const newDist = distance + manhattanDist(current, i);
+                        backtrack(i, [...path, i], newDist, depth + 1);
+                        visited[i] = false;
+                        
+                        // Record backtrack
+                        animationSteps.push({
+                            type: 'backtrack',
+                            current: current,
+                            path: [...path],
+                            distance: distance,
+                            visited: [...visited],
+                            bestDistance: bestDistance,
+                            bestPath: [...bestPath],
+                            depth: depth,
+                            from: i
+                        });
+                    }
+                }
+            }
+            
+            backtrack(0, [0], 0, 0);
+        }
+
+        // Drawing functions
+        function drawMap(step) {
+            mapCtx.clearRect(0, 0, mapCanvas.width, mapCanvas.height);
+            
+            const scale = 5.5;
+            const offsetX = 20;
+            const offsetY = 20;
+            
+            function toCanvas(loc) {
+                return [loc[0] * scale + offsetX, loc[1] * scale + offsetY];
+            }
+            
+            // Draw best path if exists
+            if (bestPath.length > 0) {
+                mapCtx.strokeStyle = '#4CAF50';
+                mapCtx.lineWidth = 3;
+                mapCtx.setLineDash([5, 5]);
+                mapCtx.globalAlpha = 0.3;
+                mapCtx.beginPath();
+                const start = toCanvas(locations[bestPath[0]]);
+                mapCtx.moveTo(start[0], start[1]);
+                for (let i = 1; i < bestPath.length; i++) {
+                    const pos = toCanvas(locations[bestPath[i]]);
+                    mapCtx.lineTo(pos[0], pos[1]);
+                }
+                mapCtx.stroke();
+                mapCtx.setLineDash([]);
+                mapCtx.globalAlpha = 1.0;
+            }
+            
+            // Draw current path
+            if (step && step.path.length > 1) {
+                mapCtx.strokeStyle = '#FF6B6B';
+                mapCtx.lineWidth = 4;
+                mapCtx.beginPath();
+                const start = toCanvas(locations[step.path[0]]);
+                mapCtx.moveTo(start[0], start[1]);
+                for (let i = 1; i < step.path.length; i++) {
+                    const pos = toCanvas(locations[step.path[i]]);
+                    mapCtx.lineTo(pos[0], pos[1]);
+                }
+                mapCtx.stroke();
+            }
+            
+            // Draw all locations
+            locations.forEach((loc, idx) => {
+                const [x, y] = toCanvas(loc);
+                
+                // Determine color
+                let color;
+                if (idx === 0) color = '#4CAF50'; // Start
+                else if (idx === 1) color = '#f44336'; // Office
+                else color = '#2196F3'; // Customers
+                
+                // Highlight current location
+                if (step && step.current === idx) {
+                    mapCtx.fillStyle = '#FFD700';
+                    mapCtx.beginPath();
+                    mapCtx.arc(x, y, 18, 0, Math.PI * 2);
+                    mapCtx.fill();
+                    mapCtx.strokeStyle = '#FF6B6B';
+                    mapCtx.lineWidth = 3;
+                    mapCtx.stroke();
+                }
+                
+                // Draw location
+                mapCtx.fillStyle = color;
+                mapCtx.beginPath();
+                mapCtx.arc(x, y, 12, 0, Math.PI * 2);
+                mapCtx.fill();
+                mapCtx.strokeStyle = '#333';
+                mapCtx.lineWidth = 2;
+                mapCtx.stroke();
+                
+                // Draw label
+                mapCtx.fillStyle = '#fff';
+                mapCtx.font = 'bold 12px Arial';
+                mapCtx.textAlign = 'center';
+                mapCtx.textBaseline = 'middle';
+                mapCtx.fillText(idx, x, y);
+                
+                // Draw coordinates
+                mapCtx.fillStyle = '#333';
+                mapCtx.font = '10px Arial';
+                mapCtx.fillText(`(${loc[0]},${loc[1]})`, x, y + 25);
+            });
+        }
+
+        // Tree drawing
+        const treeNodes = new Map();
+        let treeNodeCounter = 0;
+
+        function drawTree() {
+            treeCtx.clearRect(0, 0, treeCanvas.width, treeCanvas.height);
+            
+            const nodeRadius = 15;
+            const levelHeight = 60;
+            const startX = treeCanvas.width / 2;
+            const startY = 30;
+            
+            // Build tree structure
+            const tree = { children: [], x: startX, y: startY, step: null, id: 0 };
+            let currentNode = tree;
+            const pathStack = [tree];
+            
+            for (let i = 0; i < currentStepIndex && i < animationSteps.length; i++) {
+                const step = animationSteps[i];
+                
+                if (step.type === 'visit' || step.type === 'complete') {
+                    const newNode = {
+                        step: step,
+                        children: [],
+                        parent: currentNode,
+                        id: step.nodeId
+                    };
+                    currentNode.children.push(newNode);
+                    currentNode = newNode;
+                    pathStack.push(newNode);
+                } else if (step.type === 'backtrack') {
+                    if (pathStack.length > 1) {
+                        pathStack.pop();
+                        currentNode = pathStack[pathStack.length - 1];
+                    }
+                }
+            }
+            
+            // Calculate positions
+            function calculatePositions(node, depth, leftBound, rightBound) {
+                node.depth = depth;
+                node.y = startY + depth * levelHeight;
+                
+                if (node.children.length === 0) {
+                    node.x = (leftBound + rightBound) / 2;
+                } else {
+                    const width = rightBound - leftBound;
+                    const childWidth = width / node.children.length;
+                    
+                    node.children.forEach((child, idx) => {
+                        const childLeft = leftBound + idx * childWidth;
+                        const childRight = childLeft + childWidth;
+                        calculatePositions(child, depth + 1, childLeft, childRight);
+                    });
+                    
+                    node.x = node.children.reduce((sum, child) => sum + child.x, 0) / node.children.length;
+                }
+            }
+            
+            calculatePositions(tree, 0, 0, treeCanvas.width);
+            
+            // Draw edges
+            function drawEdges(node) {
+                node.children.forEach(child => {
+                    treeCtx.strokeStyle = '#ccc';
+                    treeCtx.lineWidth = 2;
+                    treeCtx.beginPath();
+                    treeCtx.moveTo(node.x, node.y);
+                    treeCtx.lineTo(child.x, child.y);
+                    treeCtx.stroke();
+                    
+                    drawEdges(child);
+                });
+            }
+            
+            drawEdges(tree);
+            
+            // Draw nodes
+            function drawNodes(node) {
+                if (node.step) {
+                    let color;
+                    if (node.step.type === 'prune') color = '#f44336';
+                    else if (node.step.type === 'complete') color = '#4CAF50';
+                    else if (node.step.type === 'newBest') color = '#FFD700';
+                    else color = '#2196F3';
+                    
+                    treeCtx.fillStyle = color;
+                    treeCtx.beginPath();
+                    treeCtx.arc(node.x, node.y, nodeRadius, 0, Math.PI * 2);
+                    treeCtx.fill();
+                    treeCtx.strokeStyle = '#333';
+                    treeCtx.lineWidth = 2;
+                    treeCtx.stroke();
+                    
+                    treeCtx.fillStyle = '#fff';
+                    treeCtx.font = 'bold 10px Arial';
+                    treeCtx.textAlign = 'center';
+                    treeCtx.textBaseline = 'middle';
+                    treeCtx.fillText(node.step.current, node.x, node.y);
+                } else {
+                    // Root node
+                    treeCtx.fillStyle = '#4CAF50';
+                    treeCtx.beginPath();
+                    treeCtx.arc(node.x, node.y, nodeRadius, 0, Math.PI * 2);
+                    treeCtx.fill();
+                    treeCtx.strokeStyle = '#333';
+                    treeCtx.lineWidth = 2;
+                    treeCtx.stroke();
+                    
+                    treeCtx.fillStyle = '#fff';
+                    treeCtx.font = 'bold 10px Arial';
+                    treeCtx.textAlign = 'center';
+                    treeCtx.textBaseline = 'middle';
+                    treeCtx.fillText('0', node.x, node.y);
+                }
+                
+                node.children.forEach(child => drawNodes(child));
+            }
+            
+            drawNodes(tree);
+        }
+
+        // Update info panel
+        function updateInfo(step) {
+            document.getElementById('stepCount').textContent = currentStepIndex;
+            document.getElementById('nodesExplored').textContent = step ? step.nodeId : 0;
+            
+            if (step) {
+                document.getElementById('currentDist').textContent = step.distance;
+                document.getElementById('bestDist').textContent = 
+                    step.bestDistance === Infinity ? '∞' : step.bestDistance;
+                document.getElementById('currentPath').textContent = 
+                    step.path.join(' → ');
+            }
+        }
+
+        // Animation control
+        function nextStep() {
+            if (currentStepIndex >= animationSteps.length) {
+                stopAnimation();
+                alert(`✅ Visualization Complete!\n\nOptimal distance: ${bestDistance}\nOptimal path: ${bestPath.join(' → ')}\nNodes explored: ${nodesExplored}`);
+                return;
+            }
+            
+            const step = animationSteps[currentStepIndex];
+            drawMap(step);
+            drawTree();
+            updateInfo(step);
+            
+            currentStepIndex++;
+        }
+
+        function startAnimation() {
+            if (!isPlaying) {
+                if (currentStepIndex === 0) {
+                    generateSteps();
+                }
+                isPlaying = true;
+                isPaused = false;
+                document.getElementById('startBtn').disabled = true;
+                document.getElementById('pauseBtn').disabled = false;
+                animationInterval = setInterval(nextStep, animationSpeed);
+            } else if (isPaused) {
+                isPaused = false;
+                document.getElementById('pauseBtn').textContent = '⏸️ Pause';
+                animationInterval = setInterval(nextStep, animationSpeed);
+            }
+        }
+
+        function pauseAnimation() {
+            if (isPlaying && !isPaused) {
+                isPaused = true;
+                clearInterval(animationInterval);
+                document.getElementById('pauseBtn').textContent = '▶️ Resume';
+            } else if (isPaused) {
+                isPaused = false;
+                document.getElementById('pauseBtn').textContent = '⏸️ Pause';
+                animationInterval = setInterval(nextStep, animationSpeed);
+            }
+        }
+
+        function stopAnimation() {
+            isPlaying = false;
+            isPaused = false;
+            clearInterval(animationInterval);
+            document.getElementById('startBtn').disabled = false;
+            document.getElementById('pauseBtn').disabled = true;
+            document.getElementById('pauseBtn').textContent = '⏸️ Pause';
+        }
+
+        function resetAnimation() {
+            stopAnimation();
+            currentStepIndex = 0;
+            bestPath = [];
+            bestDistance = Infinity;
+            nodesExplored = 0;
+            animationSteps = [];
+            treeNodeCounter = 0;
+            treeNodes.clear();
+            
+            drawMap(null);
+            treeCtx.clearRect(0, 0, treeCanvas.width, treeCanvas.height);
+            
+            document.getElementById('stepCount').textContent = '0';
+            document.getElementById('currentDist').textContent = '0';
+            document.getElementById('bestDist').textContent = '∞';
+            document.getElementById('nodesExplored').textContent = '0';
+            document.getElementById('currentPath').textContent = 'Start';
+        }
+
+        // Event listeners
+        document.getElementById('startBtn').addEventListener('click', startAnimation);
+        document.getElementById('pauseBtn').addEventListener('click', pauseAnimation);
+        document.getElementById('resetBtn').addEventListener('click', resetAnimation);
+
+        // Initial draw
+        drawMap(null);
+        treeCtx.fillStyle = '#666';
+        treeCtx.font = '20px Arial';
+        treeCtx.textAlign = 'center';
+        treeCtx.fillText('Press Start to begin visualization', treeCanvas.width / 2, treeCanvas.height / 2);
+    </script>
+</body>
+</html>
